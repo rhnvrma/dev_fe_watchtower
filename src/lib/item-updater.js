@@ -21,10 +21,11 @@ async function fetchAndDecompressItems() {
     const items = JSON.parse(decompressed.toString());
 
     // 🔍 Log first 3 raw entries for debugging
-    console.log("Raw uncompressed sample:", items.slice(0, 3));
+    // console.log("Raw uncompressed sample:", items.slice(0, 3));
 
     // ✅ Whitelist fields
     const mappedItems = items.map((item, index) => ({
+      ...item,
       id: `item-${Date.now()}-${index}`,
       name: item.name || "Unknown",
       segment: item.segment || "N/A",
@@ -35,11 +36,13 @@ async function fetchAndDecompressItems() {
       trading_symbol: item.trading_symbol || `SYMBOL-${index}`,
       strike_price: item.strike_price || 0,
       expiry: item.expiry ? new Date(item.expiry).toISOString() : null,
-      dateAdded: new Date().toISOString()
+      dateAdded: new Date().toISOString(),
+      expiry_int: item.expiry ? item.expiry : 0,
+
     }));
 
     // 🔍 Log mapped entries for verification
-    console.log("Mapped entries:", mappedItems.slice(0, 5));
+    // console.log("Mapped entries:", mappedItems.slice(0, 5));
 
     return mappedItems;
     

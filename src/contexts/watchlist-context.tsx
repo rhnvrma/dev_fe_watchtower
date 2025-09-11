@@ -29,7 +29,7 @@ interface WatchlistContextType {
   exportWatchlist: () => void;
   refreshItems: (showToast?: boolean) => Promise<void>;
   availableItems: Omit<WatchlistItem, "id" | "dateAdded">[];
-  exportDefaultWatchlistCsv: () => void;
+  exportDefaultWatchlistJson: () => void;
 }
 
 const WatchlistContext = createContext<WatchlistContextType | null>(null);
@@ -268,7 +268,7 @@ export function WatchlistProvider({ children }: { children: React.ReactNode }) {
     toast({ title: "Watchlist exported." });
   };
 
-  const exportDefaultWatchlistCsv = () => {
+  const exportDefaultWatchlistJson = async () => {
     const defaultWatchlist = watchlists.find(wl => wl.isDefault);
     if (!defaultWatchlist) {
       toast({
@@ -279,10 +279,21 @@ export function WatchlistProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    const filename = `new_stocks.csv`;
-    window.electron.exportWatchlistCsv(defaultWatchlist, filename);
-
-    toast({ title: `Watchlist "${defaultWatchlist.name}" exported.` });
+    const filename = `new_stocks.json`;
+    try {
+      const result = await window.electron.exportWatchlistJson(defaultWatchlist, filename);
+      if (result.success) {
+        toast({ title: `Watchlist "${defaultWatchlist.name}" exported.` });
+      } else {
+        throw new Error(result.error);
+      }
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Export failed",
+        description: (error as Error).message,
+      });
+    }
   };
 
   return (
@@ -304,7 +315,7 @@ export function WatchlistProvider({ children }: { children: React.ReactNode }) {
         exportWatchlist,
         refreshItems,
         availableItems,
-        exportDefaultWatchlistCsv,
+        exportDefaultWatchlistJson,
       }}
     >
       {children}

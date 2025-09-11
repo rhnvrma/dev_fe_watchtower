@@ -9,6 +9,8 @@ export interface WatchlistItem {
   trading_symbol: string;
   strike_price: number;
   expiry: string; 
+  dateAdded: string;
+  expiry_int:number;
 }
 
 export interface Watchlist {

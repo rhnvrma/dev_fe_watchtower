@@ -19,12 +19,13 @@ import {
   SidebarMenuButton,
 } from "./ui/sidebar";
 import { KeyRound, RefreshCw } from "lucide-react";
-import Link from "next/link";
 import { useWatchlist } from "@/contexts/watchlist-context";
+import { useLoginDialog } from "@/contexts/login-dialog-context";
 import { isElectron } from "@/lib/utils";
 
 export function Dashboard() {
   const { refreshItems } = useWatchlist();
+  const { openLoginDialog } = useLoginDialog();
 
   return (
     <SidebarProvider>
@@ -32,7 +33,7 @@ export function Dashboard() {
         <SidebarHeader>
           <div className="flex items-center gap-2 p-2">
             <WatchtowerLogo className="w-7 h-7 text-primary" />
-            <span className="text-lg font-semibold">Watchtower</span>
+            <span className="text-lg font-semibold">Arkalogi</span>
           </div>
         </SidebarHeader>
         <SidebarContent className="flex flex-col">
@@ -47,12 +48,13 @@ export function Dashboard() {
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <Link href="/?changeCredentials=true">
-                <SidebarMenuButton className="w-full">
-                  <KeyRound />
-                  Generate Token
-                </SidebarMenuButton>
-              </Link>
+              <SidebarMenuButton
+                className="w-full"
+                onClick={() => openLoginDialog()}
+              >
+                <KeyRound />
+                Generate Token
+              </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>
